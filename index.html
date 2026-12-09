@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#17191d" />
+    <title>Cronômetro de Treino Intervalado</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-phase="idle">
+    <div id="storage-warning" class="notice" role="status" hidden></div>
+
+    <header class="bar">
+      <span class="wordmark">Workout Timer</span>
+      <button
+        type="button"
+        id="sound-toggle"
+        class="text-btn"
+        aria-pressed="true"
+      >
+        Som ligado
+      </button>
+    </header>
+
+    <main>
+      <!-- Cronômetro -->
+      <section id="timer-section" class="stage" aria-label="Cronômetro">
+        <div class="stage-top">
+          <p id="phase-label" class="phase">Pronto</p>
+          <span id="paused-badge" class="paused" hidden>Pausado</span>
+        </div>
+
+        <div
+          id="clock"
+          class="clock"
+          role="timer"
+          aria-live="off"
+          aria-atomic="true"
+        >
+          00:10
+        </div>
+
+        <div id="done-panel" class="done" hidden>
+          <p class="done-title">Treino concluído!</p>
+          <button type="button" class="btn btn-on-color" data-mark-today>
+            Marcar treino de hoje como feito
+          </button>
+        </div>
+
+        <p id="next-label" class="next"></p>
+
+        <div class="stage-foot">
+          <span
+            ><span id="round-label">Rodadas</span>
+            <b id="round-value">–</b></span
+          >
+          <span
+            ><span id="set-label">Séries</span> <b id="set-value">–</b></span
+          >
+          <span class="elapsed"
+            ><span id="progress-elapsed">00:00</span> de
+            <span id="progress-total">00:00</span></span
+          >
+        </div>
+
+        <div
+          id="progress"
+          class="progress"
+          role="progressbar"
+          aria-label="Progresso do treino"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+      </section>
+
+      <div class="controls">
+        <button
+          type="button"
+          id="btn-start"
+          class="btn btn-primary"
+          title="Atalho: barra de espaço"
+        >
+          Iniciar
+        </button>
+        <button type="button" id="btn-pause" class="btn btn-primary" hidden>
+          Pausar
+        </button>
+        <button type="button" id="btn-restart" class="btn" hidden>
+          Reiniciar
+        </button>
+        <button type="button" id="btn-stop" class="btn btn-quiet" hidden>
+          Encerrar
+        </button>
+      </div>
+
+      <div class="page">
+        <!-- Configuração -->
+        <section
+          id="settings-section"
+          class="block settings"
+          aria-labelledby="settings-title"
+        >
+          <div class="block-head">
+            <h2 id="settings-title">Treino</h2>
+            <button type="button" id="settings-reset" class="text-btn">
+              Restaurar padrões
+            </button>
+          </div>
+
+          <form id="settings-form" novalidate>
+            <fieldset id="settings-fieldset" class="rows">
+              <legend class="sr-only">Configurações do treino</legend>
+
+              <div class="row">
+                <label for="cfg-work">Exercício</label>
+                <div class="stepper">
+                  <button
+                    type="button"
+                    data-step="-5"
+                    data-target="work"
+                    aria-label="Diminuir exercício"
+                  >
+                    −
+                  </button>
+                  <input
+                    id="cfg-work"
+                    name="work"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="3600"
+                    step="1"
+                  />
+                  <span class="unit">s</span>
+                  <button
+                    type="button"
+                    data-step="5"
+                    data-target="work"
+                    aria-label="Aumentar exercício"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div class="row">
+                <label for="cfg-rest">Descanso</label>
+                <div class="stepper">
+                  <button
+                    type="button"
+                    data-step="-5"
+                    data-target="rest"
+                    aria-label="Diminuir descanso"
+                  >
+                    −
+                  </button>
+                  <input
+                    id="cfg-rest"
+                    name="rest"
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    max="3600"
+                    step="1"
+                  />
+                  <span class="unit">s</span>
+                  <button
+                    type="button"
+                    data-step="5"
+                    data-target="rest"
+                    aria-label="Aumentar descanso"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div class="row">
+                <label for="cfg-rounds">Rodadas</label>
+                <div class="stepper">
+                  <button
+                    type="button"
+                    data-step="-1"
+                    data-target="rounds"
+                    aria-label="Diminuir rodadas"
+                  >
+                    −
+                  </button>
+                  <input
+                    id="cfg-rounds"
+                    name="rounds"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="99"
+                    step="1"
+                  />
+                  <span class="unit"></span>
+                  <button
+                    type="button"
+                    data-step="1"
+                    data-target="rounds"
+                    aria-label="Aumentar rodadas"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div class="row">
+                <label for="cfg-prepare">Preparação</label>
+                <div class="stepper">
+                  <button
+                    type="button"
+                    data-step="-5"
+                    data-target="prepare"
+                    aria-label="Diminuir preparação"
+                  >
+                    −
+                  </button>
+                  <input
+                    id="cfg-prepare"
+                    name="prepare"
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    max="600"
+                    step="1"
+                  />
+                  <span class="unit">s</span>
+                  <button
+                    type="button"
+                    data-step="5"
+                    data-target="prepare"
+                    aria-label="Aumentar preparação"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div class="row">
+                <label for="cfg-sets">Séries</label>
+                <div class="stepper">
+                  <button
+                    type="button"
+                    data-step="-1"
+                    data-target="sets"
+                    aria-label="Diminuir séries"
+                  >
+                    −
+                  </button>
+                  <input
+                    id="cfg-sets"
+                    name="sets"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="20"
+                    step="1"
+                  />
+                  <span class="unit"></span>
+                  <button
+                    type="button"
+                    data-step="1"
+                    data-target="sets"
+                    aria-label="Aumentar séries"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div class="row">
+                <label for="cfg-restBetweenSets">Descanso entre séries</label>
+                <div class="stepper">
+                  <button
+                    type="button"
+                    data-step="-10"
+                    data-target="restBetweenSets"
+                    aria-label="Diminuir descanso entre séries"
+                  >
+                    −
+                  </button>
+                  <input
+                    id="cfg-restBetweenSets"
+                    name="restBetweenSets"
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    max="3600"
+                    step="1"
+                  />
+                  <span class="unit">s</span>
+                  <button
+                    type="button"
+                    data-step="10"
+                    data-target="restBetweenSets"
+                    aria-label="Aumentar descanso entre séries"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </fieldset>
+          </form>
+          <p class="total">
+            Duração total <strong id="total-duration">–</strong>
+          </p>
+        </section>
+
+        <!-- Minha sequência -->
+        <section
+          id="streak-section"
+          class="block streak"
+          aria-labelledby="streak-title"
+        >
+          <h2 id="streak-title">Minha sequência</h2>
+
+          <div class="streak-head">
+            <p id="streak-count" class="streak-count">
+              <span id="streak-number" class="streak-number">0</span>
+              <span id="streak-unit">dias seguidos</span>
+            </p>
+            <div class="streak-side">
+              <p id="streak-status" class="streak-status">
+                Hoje ainda sem treino
+              </p>
+              <p id="streak-warning" class="streak-warning" hidden>
+                Treine hoje para manter sua sequência!
+              </p>
+              <button
+                type="button"
+                id="mark-today-main"
+                class="btn btn-primary"
+                data-mark-today
+              >
+                Marcar treino de hoje como feito
+              </button>
+            </div>
+          </div>
+
+          <p class="stats">
+            Maior sequência: <strong id="stat-best">0</strong>
+            <span class="sep"></span> Dias ativos:
+            <strong id="stat-total">0</strong>
+          </p>
+
+          <h3>Últimos 30 dias</h3>
+          <div
+            id="calendar"
+            class="calendar"
+            aria-label="Últimos 30 dias"
+          ></div>
+
+          <details id="activity-details" class="add">
+            <summary>Adicionar outra atividade</summary>
+            <form id="activity-form" class="activity-form" novalidate>
+              <div class="field">
+                <label for="act-type">Atividade</label>
+                <select id="act-type" name="type"></select>
+              </div>
+              <div class="field">
+                <label for="act-date">Data</label>
+                <input id="act-date" name="date" type="date" />
+              </div>
+              <div class="field field-wide">
+                <label for="act-note"
+                  >Descrição
+                  <span id="act-note-hint" class="hint">(opcional)</span></label
+                >
+                <input
+                  id="act-note"
+                  name="note"
+                  type="text"
+                  maxlength="60"
+                  autocomplete="off"
+                  placeholder="Ex.: pelada com amigos"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary">
+                Salvar atividade
+              </button>
+              <p id="activity-error" class="form-error" role="alert" hidden></p>
+            </form>
+          </details>
+
+          <h3>Atividades recentes</h3>
+          <ul id="activity-list" class="activity-list"></ul>
+          <p id="activity-empty" class="empty">
+            Nenhuma atividade ainda. Termine um treino ou adicione outra
+            atividade.
+          </p>
+          <button type="button" id="activity-more" class="text-btn" hidden>
+            Ver todas
+          </button>
+        </section>
+      </div>
+    </main>
+
+    <div id="confirm-modal" class="modal" hidden>
+      <div
+        class="modal-box"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-text"
+      >
+        <p id="confirm-text"></p>
+        <div class="modal-actions">
+          <button type="button" id="confirm-cancel" class="btn">
+            Cancelar
+          </button>
+          <button type="button" id="confirm-ok" class="btn btn-primary">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Scripts comuns (sem type="module") para funcionar via file:// -->
+    <script src="js/streak.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/sounds.js"></script>
+    <script src="js/timer.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
